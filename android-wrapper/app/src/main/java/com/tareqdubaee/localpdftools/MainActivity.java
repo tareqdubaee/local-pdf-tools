@@ -33,8 +33,19 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 WebResourceResponse response = loader.shouldInterceptRequest(req.getUrl());
-                return response != null ? response : new WebResourceResponse(
-                    "text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+                if (response != null) {
+                    String path = req.getUrl().getPath();
+                    if (path != null && (path.endsWith(".mjs") || path.endsWith(".js"))) {
+                        response.setMimeType("application/javascript");
+                        response.setEncoding("UTF-8");
+                    } else if (path != null && path.endsWith(".wasm")) {
+                        response.setMimeType("application/wasm");
+                        response.setEncoding(null);
+                    }
+                    return response;
+                }
+                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                    java.util.Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return true;
