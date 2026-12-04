@@ -21,7 +21,13 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - run: python3 android-wrapper/prepare-assets.py
-      - run: gradle -p android-wrapper :app:assembleDebug
+      - name: Compile APK with retry
+        run: |
+          for attempt in 1 2 3; do
+            if gradle -p android-wrapper :app:assembleDebug; then exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep $((attempt * 60))
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Local-PDF-Tools-APK
